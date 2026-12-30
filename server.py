@@ -105,7 +105,7 @@ def init_db() -> None:
                 id TEXT PRIMARY KEY,
                 item_name TEXT NOT NULL,
                 party_name TEXT NOT NULL DEFAULT '',
-                category TEXT NOT NULL DEFAULT 'Gold',
+                category TEXT NOT NULL DEFAULT 'Pure Silver',
                 pieces INTEGER NOT NULL DEFAULT 1,
                 gross_weight DOUBLE PRECISION NOT NULL,
                 less_weight DOUBLE PRECISION NOT NULL DEFAULT 0,
@@ -170,7 +170,7 @@ def compute_entry_fields(data: dict) -> dict:
     if not item_name:
         raise ValueError("Item name is required")
     party_name = str(data.get("party_name", "")).strip()
-    category = str(data.get("category", "Gold")).strip() or "Gold"
+    category = str(data.get("category", "Pure Silver")).strip() or "Pure Silver"
     pieces = parse_int(data.get("pieces"), "Pieces", default=1)
     gross_weight = parse_float(data.get("gross_weight"), "Gross weight", allow_zero=False)
     less_weight = parse_float(data.get("less_weight"), "Less weight", allow_zero=True, default=0.0)
