@@ -115,29 +115,6 @@
             </label>
 
             <label class="field">
-              <span>Party / Customer Name</span>
-              <input type="text" id="f-party" maxlength="120" placeholder="e.g. Ambica Jewellers" />
-            </label>
-
-            <label class="field">
-              <span>Category / Metal</span>
-              <select id="f-category">
-                <option value="Gold">Gold</option>
-                <option value="22K">22K</option>
-                <option value="18K">18K</option>
-                <option value="14K">14K</option>
-                <option value="Silver">Silver</option>
-                <option value="Imitation">Imitation</option>
-                <option value="Other">Other</option>
-              </select>
-            </label>
-
-            <label class="field">
-              <span>Pieces / Qty</span>
-              <input type="number" id="f-pieces" min="0" step="1" value="1" />
-            </label>
-
-            <label class="field">
               <span>Gross Weight (g) *</span>
               <input type="number" id="f-gross" required min="0.001" step="0.001" placeholder="0.000" />
             </label>
@@ -147,14 +124,14 @@
               <input type="number" id="f-less" min="0" step="0.001" value="0" placeholder="0.000" />
             </label>
 
-            <div class="calc-box">
+            <div class="calc-box span-2">
               <div class="calc-label">Net Weight (Auto)</div>
               <div class="calc-value" id="f-net-display">0.000 g</div>
-              <div class="calc-formula">Gross − Less</div>
+              <div class="calc-formula">Gross Weight − Less Weight</div>
             </div>
 
             <label class="field">
-              <span>Labour Rate (₹ / g)</span>
+              <span>Labour (₹ / g)</span>
               <div class="input-with-btn">
                 <input type="number" id="f-labour" min="0" step="0.01" value="0" placeholder="0.00" />
                 <button type="button" class="btn btn-outline btn-sm" id="calc-labour-btn" title="Calculate Amount">Calc</button>
@@ -166,11 +143,6 @@
               <div class="calc-value" id="f-amount-display">₹ 0.00</div>
               <div class="calc-formula">Labour × Net Weight</div>
             </div>
-
-            <label class="field span-2">
-              <span>Notes / Remarks</span>
-              <input type="text" id="f-notes" maxlength="500" placeholder="Optional details, hallmark, polish, etc." />
-            </label>
 
             <div class="span-2 form-footer">
               <div class="error-box" id="entry-error" hidden></div>
@@ -190,10 +162,6 @@
           <div class="kpi-card">
             <div class="kpi-label">Total Entries</div>
             <div class="kpi-val" id="kpi-count">0</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Total Pieces</div>
-            <div class="kpi-val" id="kpi-pieces">0</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">Total Gross Wt</div>
@@ -216,7 +184,7 @@
         <div class="card">
           <div class="toolbar">
             <div class="filters">
-              <input type="search" id="filter-q" placeholder="Search item, party, user, notes..." />
+              <input type="search" id="filter-q" placeholder="Search item or user..." />
               <input type="date" id="filter-from" title="From Date (IST)" />
               <input type="date" id="filter-to" title="To Date (IST)" />
               <button class="btn btn-outline btn-sm" id="filter-clear-btn" type="button">Reset</button>
@@ -235,20 +203,16 @@
                   <th>Date / Time (IST)</th>
                   <th>Entered By</th>
                   <th>Item Name</th>
-                  <th>Party</th>
-                  <th>Category</th>
-                  <th class="num">Pcs</th>
                   <th class="num">Gross (g)</th>
                   <th class="num">Less (g)</th>
                   <th class="num">Net (g)</th>
                   <th class="num">Labour</th>
                   <th class="num">Amount (₹)</th>
-                  <th>Notes</th>
                   <th class="no-print">Actions</th>
                 </tr>
               </thead>
               <tbody id="entries-tbody">
-                <tr><td colspan="13" class="empty-cell">Loading entries...</td></tr>
+                <tr><td colspan="9" class="empty-cell">Loading entries...</td></tr>
               </tbody>
             </table>
           </div>
@@ -340,27 +304,7 @@
           <span>Item Name *</span>
           <input type="text" id="e-item" required maxlength="200" />
         </label>
-        <label class="field">
-          <span>Party / Customer</span>
-          <input type="text" id="e-party" maxlength="120" />
-        </label>
-        <label class="field">
-          <span>Category</span>
-          <select id="e-category">
-            <option value="Gold">Gold</option>
-            <option value="22K">22K</option>
-            <option value="18K">18K</option>
-            <option value="14K">14K</option>
-            <option value="Silver">Silver</option>
-            <option value="Imitation">Imitation</option>
-            <option value="Other">Other</option>
-          </select>
-        </label>
-        <label class="field">
-          <span>Pieces</span>
-          <input type="number" id="e-pieces" min="0" step="1" />
-        </label>
-        <label class="field">
+        <label class="field span-2">
           <span>Date / Time (IST)</span>
           <input type="datetime-local" id="e-datetime" />
         </label>
@@ -372,8 +316,8 @@
           <span>Less Weight (g)</span>
           <input type="number" id="e-less" min="0" step="0.001" />
         </label>
-        <div class="calc-box">
-          <div class="calc-label">Net Weight</div>
+        <div class="calc-box span-2">
+          <div class="calc-label">Net Weight (Auto)</div>
           <div class="calc-value" id="e-net-display">0.000 g</div>
         </div>
         <label class="field">
@@ -381,13 +325,9 @@
           <input type="number" id="e-labour" min="0" step="0.01" />
         </label>
         <div class="calc-box accent">
-          <div class="calc-label">Amount</div>
+          <div class="calc-label">Amount (Auto)</div>
           <div class="calc-value" id="e-amount-display">₹ 0.00</div>
         </div>
-        <label class="field span-2">
-          <span>Notes</span>
-          <input type="text" id="e-notes" maxlength="500" />
-        </label>
         <div class="span-2 form-footer">
           <div class="error-box" id="edit-error" hidden></div>
           <div class="footer-actions">

@@ -214,7 +214,6 @@ function renderSession() {
 // ---------- Entry Creation ----------
 $("entry-reset-btn").addEventListener("click", () => {
   $("entry-form").reset();
-  $("f-pieces").value = "1";
   $("f-less").value = "0";
   $("f-labour").value = "0";
   $("entry-error").hidden = true;
@@ -240,17 +239,12 @@ $("entry-form").addEventListener("submit", async (e) => {
       method: "POST",
       body: JSON.stringify({
         item_name: $("f-item").value,
-        party_name: $("f-party").value,
-        category: $("f-category").value,
-        pieces: $("f-pieces").value,
         gross_weight: $("f-gross").value,
         less_weight: $("f-less").value || "0",
         labour: $("f-labour").value || "0",
-        notes: $("f-notes").value,
       }),
     });
     $("entry-form").reset();
-    $("f-pieces").value = "1";
     $("f-less").value = "0";
     $("f-labour").value = "0";
     updateEntryCalc("f");
@@ -280,7 +274,6 @@ async function loadEntries() {
     state.entries = data.entries;
     const t = data.totals;
     $("kpi-count").textContent = t.count;
-    $("kpi-pieces").textContent = t.total_pieces;
     $("kpi-gross").textContent = `${fmtNum(t.total_gross_weight)} g`;
     $("kpi-less").textContent = `${fmtNum(t.total_less_weight)} g`;
     $("kpi-net").textContent = `${fmtNum(t.total_net_weight)} g`;
@@ -288,7 +281,7 @@ async function loadEntries() {
 
     const tbody = $("entries-tbody");
     if (!data.entries.length) {
-      tbody.innerHTML = `<tr><td colspan="13" class="empty-cell">No weight entries found.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="9" class="empty-cell">No weight entries found.</td></tr>`;
       return;
     }
     tbody.innerHTML = data.entries
@@ -298,15 +291,11 @@ async function loadEntries() {
         <td>${escapeHtml(fmtIst(r.created_at))}</td>
         <td>${escapeHtml(r.entered_by)}</td>
         <td class="wrap"><strong>${escapeHtml(r.item_name)}</strong></td>
-        <td>${escapeHtml(r.party_name || "—")}</td>
-        <td>${escapeHtml(r.category)}</td>
-        <td class="num">${r.pieces}</td>
         <td class="num">${fmtNum(r.gross_weight)}</td>
         <td class="num">${fmtNum(r.less_weight)}</td>
         <td class="num"><strong>${fmtNum(r.net_weight)}</strong></td>
         <td class="num">${fmtNum(r.labour, 2)}</td>
         <td class="num"><strong>${fmtCurrency(r.amount)}</strong></td>
-        <td class="wrap">${escapeHtml(r.notes || "")}</td>
         <td class="no-print">
           <div class="row-actions">
             <button type="button" class="btn btn-outline btn-xs" onclick="openEditModal('${r.id}')">Edit</button>
@@ -317,7 +306,7 @@ async function loadEntries() {
       )
       .join("");
   } catch (err) {
-    $("entries-tbody").innerHTML = `<tr><td colspan="13" class="empty-cell">${escapeHtml(err.message)}</td></tr>`;
+    $("entries-tbody").innerHTML = `<tr><td colspan="9" class="empty-cell">${escapeHtml(err.message)}</td></tr>`;
   }
 }
 
@@ -343,14 +332,10 @@ window.openEditModal = (id) => {
   if (!r) return;
   $("e-id").value = r.id;
   $("e-item").value = r.item_name;
-  $("e-party").value = r.party_name || "";
-  $("e-category").value = r.category || "Gold";
-  $("e-pieces").value = r.pieces;
   $("e-datetime").value = isoToIstInput(r.created_at);
   $("e-gross").value = r.gross_weight;
   $("e-less").value = r.less_weight;
   $("e-labour").value = r.labour;
-  $("e-notes").value = r.notes || "";
   $("edit-error").hidden = true;
   updateEntryCalc("e");
   $("edit-modal").hidden = false;
@@ -371,13 +356,9 @@ $("edit-form").addEventListener("submit", async (e) => {
       method: "PATCH",
       body: JSON.stringify({
         item_name: $("e-item").value,
-        party_name: $("e-party").value,
-        category: $("e-category").value,
-        pieces: $("e-pieces").value,
         gross_weight: $("e-gross").value,
         less_weight: $("e-less").value || "0",
         labour: $("e-labour").value || "0",
-        notes: $("e-notes").value,
         local_datetime: $("e-datetime").value,
       }),
     });
