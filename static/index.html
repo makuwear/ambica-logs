@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ambica Logs — Weight &amp; Labour Ledger</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Header -->
+    <header class="topbar" id="topbar" hidden>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18M5 7h14M3 13l2-6 2 6a2 2 0 0 1-4 0Zm14 0 2-6 2 6a2 2 0 0 1-4 0ZM8 21h8"/>
+          </svg>
+        </span>
+        <div>
+          <div class="brand-title">Ambica Logs</div>
+          <div class="brand-sub">Weight &amp; Labour Ledger</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" id="owner-nav" hidden>
+        <button class="tab-btn active" data-tab="ledger">Ledger &amp; Totals</button>
+        <button class="tab-btn" data-tab="add">Add Entry</button>
+        <button class="tab-btn" data-tab="users">Users</button>
+      </nav>
+
+      <div class="user-bar">
+        <div class="user-pill">
+          <span id="user-name">User</span>
+          <span class="role-badge" id="user-role-badge">entry</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="logout-btn">Sign out</button>
+      </div>
+    </header>
+
+    <!-- Auth View -->
+    <main class="auth-shell" id="auth-view">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="brand-mark lg" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v18M5 7h14M3 13l2-6 2 6a2 2 0 0 1-4 0Zm14 0 2-6 2 6a2 2 0 0 1-4 0ZM8 21h8"/>
+            </svg>
+          </div>
+          <h1>Ambica Logs</h1>
+          <p>Weight, Net Weight &amp; Labour Ledger</p>
+        </div>
+
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="show-login-btn" type="button">Sign In</button>
+          <button class="auth-tab" id="show-register-btn" type="button">Register</button>
+        </div>
+
+        <form id="login-form" class="stack">
+          <label class="field">
+            <span>Username</span>
+            <input type="text" id="login-username" required autocomplete="username" placeholder="Enter your username" />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input type="password" id="login-password" required autocomplete="current-password" placeholder="Enter your password" />
+          </label>
+          <div class="error-box" id="login-error" hidden></div>
+          <button class="btn btn-primary btn-block" type="submit">Sign In</button>
+        </form>
+
+        <form id="register-form" class="stack" hidden>
+          <label class="field">
+            <span>Full Name</span>
+            <input type="text" id="reg-name" required placeholder="e.g. Ramesh Kumar" />
+          </label>
+          <label class="field">
+            <span>Username</span>
+            <input type="text" id="reg-username" required minlength="3" placeholder="3+ characters" />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input type="password" id="reg-password" required minlength="4" placeholder="4+ characters" />
+          </label>
+          <div class="error-box" id="reg-error" hidden></div>
+          <div class="success-box" id="reg-success" hidden></div>
+          <button class="btn btn-primary btn-block" type="submit">Request Access</button>
+        </form>
+      </div>
+    </main>
+
+    <!-- Pending Approval View -->
+    <main class="container" id="pending-view" hidden>
+      <div class="card empty-state">
+        <h2>Access Pending Owner Approval</h2>
+        <p>Your account has been created, but only the Owner can grant entry access. Please ask the Owner to approve your account.</p>
+      </div>
+    </main>
+
+    <!-- Main Workspace -->
+    <main class="container" id="main-view" hidden>
+      <!-- Entry Form Section (Visible to Entry Users & Owner on Add tab) -->
+      <section id="entry-section" hidden>
+        <div class="card entry-card">
+          <div class="card-head">
+            <div>
+              <h2>New Weight Entry</h2>
+              <p class="muted">Enter Gross &amp; Less Weight for automatic Net Weight, then add Labour to calculate Amount.</p>
+            </div>
+          </div>
+
+          <form id="entry-form" class="entry-grid">
+            <label class="field span-2">
+              <span>Item Name *</span>
+              <input type="text" id="f-item" required maxlength="200" placeholder="e.g. Gold Chain 22K" />
+            </label>
+
+            <label class="field">
+              <span>Party / Customer Name</span>
+              <input type="text" id="f-party" maxlength="120" placeholder="e.g. Ambica Jewellers" />
+            </label>
+
+            <label class="field">
+              <span>Category / Metal</span>
+              <select id="f-category">
+                <option value="Gold">Gold</option>
+                <option value="22K">22K</option>
+                <option value="18K">18K</option>
+                <option value="14K">14K</option>
+                <option value="Silver">Silver</option>
+                <option value="Imitation">Imitation</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Pieces / Qty</span>
+              <input type="number" id="f-pieces" min="0" step="1" value="1" />
+            </label>
+
+            <label class="field">
+              <span>Gross Weight (g) *</span>
+              <input type="number" id="f-gross" required min="0.001" step="0.001" placeholder="0.000" />
+            </label>
+
+            <label class="field">
+              <span>Less Weight (g)</span>
+              <input type="number" id="f-less" min="0" step="0.001" value="0" placeholder="0.000" />
+            </label>
+
+            <div class="calc-box">
+              <div class="calc-label">Net Weight (Auto)</div>
+              <div class="calc-value" id="f-net-display">0.000 g</div>
+              <div class="calc-formula">Gross − Less</div>
+            </div>
+
+            <label class="field">
+              <span>Labour Rate (₹ / g)</span>
+              <div class="input-with-btn">
+                <input type="number" id="f-labour" min="0" step="0.01" value="0" placeholder="0.00" />
+                <button type="button" class="btn btn-outline btn-sm" id="calc-labour-btn" title="Calculate Amount">Calc</button>
+              </div>
+            </label>
+
+            <div class="calc-box accent">
+              <div class="calc-label">Amount (Auto)</div>
+              <div class="calc-value" id="f-amount-display">₹ 0.00</div>
+              <div class="calc-formula">Labour × Net Weight</div>
+            </div>
+
+            <label class="field span-2">
+              <span>Notes / Remarks</span>
+              <input type="text" id="f-notes" maxlength="500" placeholder="Optional details, hallmark, polish, etc." />
+            </label>
+
+            <div class="span-2 form-footer">
+              <div class="error-box" id="entry-error" hidden></div>
+              <div class="success-box" id="entry-success" hidden></div>
+              <div class="footer-actions">
+                <button type="button" class="btn btn-ghost" id="entry-reset-btn">Clear</button>
+                <button type="submit" class="btn btn-primary btn-lg" id="complete-entry-btn">Complete Entry</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Owner Ledger Section (ONLY Owner) -->
+      <section id="ledger-section" hidden>
+        <div class="kpi-grid" id="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Entries</div>
+            <div class="kpi-val" id="kpi-count">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Pieces</div>
+            <div class="kpi-val" id="kpi-pieces">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Gross Wt</div>
+            <div class="kpi-val" id="kpi-gross">0.000 g</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Less Wt</div>
+            <div class="kpi-val" id="kpi-less">0.000 g</div>
+          </div>
+          <div class="kpi-card highlight">
+            <div class="kpi-label">Total Net Wt</div>
+            <div class="kpi-val" id="kpi-net">0.000 g</div>
+          </div>
+          <div class="kpi-card highlight-gold">
+            <div class="kpi-label">Total Amount</div>
+            <div class="kpi-val" id="kpi-amount">₹ 0.00</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="filters">
+              <input type="search" id="filter-q" placeholder="Search item, party, user, notes..." />
+              <input type="date" id="filter-from" title="From Date (IST)" />
+              <input type="date" id="filter-to" title="To Date (IST)" />
+              <button class="btn btn-outline btn-sm" id="filter-clear-btn" type="button">Reset</button>
+            </div>
+            <div class="toolbar-actions">
+              <button class="btn btn-outline btn-sm" id="backup-json-btn" type="button">Backup JSON</button>
+              <button class="btn btn-outline btn-sm" id="export-csv-btn" type="button">Export CSV</button>
+              <button class="btn btn-primary btn-sm" id="print-btn" type="button">Print / PDF</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date / Time (IST)</th>
+                  <th>Entered By</th>
+                  <th>Item Name</th>
+                  <th>Party</th>
+                  <th>Category</th>
+                  <th class="num">Pcs</th>
+                  <th class="num">Gross (g)</th>
+                  <th class="num">Less (g)</th>
+                  <th class="num">Net (g)</th>
+                  <th class="num">Labour</th>
+                  <th class="num">Amount (₹)</th>
+                  <th>Notes</th>
+                  <th class="no-print">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="entries-tbody">
+                <tr><td colspan="13" class="empty-cell">Loading entries...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Owner Users Section (ONLY Owner) -->
+      <section id="users-section" hidden>
+        <div class="two-col">
+          <div class="card">
+            <h3>Create User</h3>
+            <form id="create-user-form" class="stack">
+              <label class="field">
+                <span>Full Name</span>
+                <input type="text" id="cu-name" required placeholder="e.g. Suresh" />
+              </label>
+              <label class="field">
+                <span>Username</span>
+                <input type="text" id="cu-username" required minlength="3" placeholder="e.g. staff2" />
+              </label>
+              <label class="field">
+                <span>Password</span>
+                <input type="password" id="cu-password" required minlength="4" placeholder="4+ chars" />
+              </label>
+              <label class="field">
+                <span>Role</span>
+                <select id="cu-role">
+                  <option value="entry">Entry User (Add Only)</option>
+                  <option value="owner">Owner (Full Access)</option>
+                  <option value="pending">Pending (No Access)</option>
+                </select>
+              </label>
+              <div class="error-box" id="cu-error" hidden></div>
+              <button class="btn btn-primary" type="submit">Add User</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Manage Users</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody"></tbody>
+              </table>
+            </div>
+
+            <hr style="border:0;border-top:1px solid var(--border);margin:22px 0;" />
+            <h3>Change Your Password</h3>
+            <form id="change-pw-form" class="entry-grid" style="max-width:520px;">
+              <label class="field">
+                <span>Current Password</span>
+                <input type="password" id="cp-current" required />
+              </label>
+              <label class="field">
+                <span>New Password</span>
+                <input type="password" id="cp-new" required minlength="4" />
+              </label>
+              <div class="span-2">
+                <div class="error-box" id="cp-error" hidden></div>
+                <div class="success-box" id="cp-success" hidden></div>
+              </div>
+              <div class="span-2">
+                <button class="btn btn-outline" type="submit">Update Password</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit Entry Modal (Owner Only) -->
+  <div class="modal-backdrop" id="edit-modal" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Edit Weight Entry</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="close-edit-btn">✕</button>
+      </div>
+      <form id="edit-form" class="entry-grid">
+        <input type="hidden" id="e-id" />
+        <label class="field span-2">
+          <span>Item Name *</span>
+          <input type="text" id="e-item" required maxlength="200" />
+        </label>
+        <label class="field">
+          <span>Party / Customer</span>
+          <input type="text" id="e-party" maxlength="120" />
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <select id="e-category">
+            <option value="Gold">Gold</option>
+            <option value="22K">22K</option>
+            <option value="18K">18K</option>
+            <option value="14K">14K</option>
+            <option value="Silver">Silver</option>
+            <option value="Imitation">Imitation</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Pieces</span>
+          <input type="number" id="e-pieces" min="0" step="1" />
+        </label>
+        <label class="field">
+          <span>Date / Time (IST)</span>
+          <input type="datetime-local" id="e-datetime" />
+        </label>
+        <label class="field">
+          <span>Gross Weight (g) *</span>
+          <input type="number" id="e-gross" required min="0.001" step="0.001" />
+        </label>
+        <label class="field">
+          <span>Less Weight (g)</span>
+          <input type="number" id="e-less" min="0" step="0.001" />
+        </label>
+        <div class="calc-box">
+          <div class="calc-label">Net Weight</div>
+          <div class="calc-value" id="e-net-display">0.000 g</div>
+        </div>
+        <label class="field">
+          <span>Labour (₹ / g)</span>
+          <input type="number" id="e-labour" min="0" step="0.01" />
+        </label>
+        <div class="calc-box accent">
+          <div class="calc-label">Amount</div>
+          <div class="calc-value" id="e-amount-display">₹ 0.00</div>
+        </div>
+        <label class="field span-2">
+          <span>Notes</span>
+          <input type="text" id="e-notes" maxlength="500" />
+        </label>
+        <div class="span-2 form-footer">
+          <div class="error-box" id="edit-error" hidden></div>
+          <div class="footer-actions">
+            <button type="button" class="btn btn-ghost" id="cancel-edit-btn">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
