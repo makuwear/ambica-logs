@@ -394,7 +394,10 @@ async function loadUsers() {
         </select>
       </td>
       <td>
-        ${u.id === state.user.id ? '<span class="muted">You</span>' : `<button class="btn btn-danger btn-xs" onclick="deleteUser('${u.id}')">Remove</button>`}
+        <div class="row-actions">
+          <button class="btn btn-outline btn-xs" onclick="resetUserPassword('${u.id}', '${escapeHtml(u.username)}')">Password</button>
+          ${u.id === state.user.id ? '<span class="muted">You</span>' : `<button class="btn btn-danger btn-xs" onclick="deleteUser('${u.id}')">Remove</button>`}
+        </div>
       </td>
     </tr>`
     )
@@ -411,6 +414,24 @@ window.changeUserRole = async (id, role) => {
   } catch (err) {
     alert(err.message);
     loadUsers();
+  }
+};
+
+window.resetUserPassword = async (id, username) => {
+  const newPassword = prompt(`Enter new password (4+ characters) for ${username}:`);
+  if (newPassword === null) return;
+  if (newPassword.length < 4) {
+    alert("Password must be at least 4 characters.");
+    return;
+  }
+  try {
+    await api(`/api/users/${id}/password`, {
+      method: "PATCH",
+      body: JSON.stringify({ new_password: newPassword }),
+    });
+    alert(`Password updated for ${username}.`);
+  } catch (err) {
+    alert(err.message);
   }
 };
 

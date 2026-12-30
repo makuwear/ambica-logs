@@ -129,7 +129,7 @@ def init_db() -> None:
             now = datetime.now(timezone.utc).isoformat()
             conn.execute(
                 "INSERT INTO users (id, username, name, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-                (str(uuid.uuid4()), "owner", "Owner (Admin)", hash_password("owner123"), "owner", now),
+                (str(uuid.uuid4()), "naman@ambicalogs.vercel", "Owner (Admin)", hash_password("Naman#4321"), "owner", now),
             )
             conn.execute(
                 "INSERT INTO users (id, username, name, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?, ?)",
@@ -551,7 +551,7 @@ class WTLogHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/auth/change-password":
-            user = self._require_auth()
+            user = self._require_auth("owner")
             if not user:
                 return
             try:
@@ -719,6 +719,31 @@ class WTLogHandler(BaseHTTPRequestHandler):
                 conn.commit()
                 if res.rowcount == 0:
                     self._send_json(HTTPStatus.NOT_FOUND, {"detail": "Entry not found"})
+                    return
+                self._send_json(HTTPStatus.OK, {"ok": True})
+            finally:
+                conn.close()
+            return
+
+        if path.startswith("/api/users/") and path.endswith("/password"):
+            user = self._require_auth("owner")
+            if not user:
+                return
+            target_id = path.removeprefix("/api/users/").removesuffix("/password").strip("/")
+            try:
+                data = self._read_json()
+                new_pw = str(data.get("new_password", ""))
+                if len(new_pw) < 4:
+                    raise ValueError("New password must be at least 4 characters")
+            except ValueError as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"detail": str(exc)})
+                return
+            conn = get_conn()
+            try:
+                res = conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (hash_password(new_pw), target_id))
+                conn.commit()
+                if res.rowcount == 0:
+                    self._send_json(HTTPStatus.NOT_FOUND, {"detail": "User not found"})
                     return
                 self._send_json(HTTPStatus.OK, {"ok": True})
             finally:
